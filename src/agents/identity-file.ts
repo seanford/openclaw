@@ -45,10 +45,24 @@ export function parseIdentityMarkdown(content: string): AgentIdentityFile {
       continue;
     }
     const label = cleaned.slice(0, colonIndex).replace(/[*_]/g, "").trim().toLowerCase();
-    const value = cleaned
-      .slice(colonIndex + 1)
-      .replace(/^[*_]+|[*_]+$/g, "")
-      .trim();
+    let value = cleaned.slice(colonIndex + 1).trim();
+
+    // Some users add descriptions after an em-dash, e.g. "avatar.png — description"
+    const dashIndex = value.indexOf("—");
+    if (dashIndex !== -1) {
+      value = value.slice(0, dashIndex).trim();
+    }
+
+    // Repeatedly strip leading/trailing wrapper chars and whitespace to handle
+    // both residual label markup (e.g. "**Name:**") and value wrappers (e.g. "`Value`")
+    let changed = true;
+    while (changed) {
+      const original = value;
+      value = value.replace(/^[*_`]+/, "");
+      value = value.replace(/[*_`]+$/, "");
+      value = value.trim();
+      changed = value !== original;
+    }
     if (!value) {
       continue;
     }

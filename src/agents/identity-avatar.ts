@@ -60,12 +60,12 @@ function resolveLocalAvatarPath(params: {
 }): { ok: true; filePath: string } | { ok: false; reason: string } {
   const workspaceRoot = resolveExistingPath(params.workspaceDir);
   const raw = params.raw;
-  const resolved =
-    raw.startsWith("~") || path.isAbsolute(raw)
-      ? resolveUserPath(raw)
-      : path.resolve(workspaceRoot, raw);
+  const isAbsoluteConfig = raw.startsWith("~") || path.isAbsolute(raw);
+  const resolved = isAbsoluteConfig
+    ? resolveUserPath(raw)
+    : path.resolve(workspaceRoot, raw);
   const realPath = resolveExistingPath(resolved);
-  if (!isPathWithin(workspaceRoot, realPath)) {
+  if (!isAbsoluteConfig && !isPathWithin(workspaceRoot, realPath)) {
     return { ok: false, reason: "outside_workspace" };
   }
   const ext = path.extname(realPath).toLowerCase();

@@ -33,4 +33,40 @@ describe("parseIdentityMarkdown", () => {
       avatar: "avatars/openclaw.png",
     });
   });
+
+  it("strips trailing descriptions after em-dash", () => {
+    const content = `
+- **Name:** K2
+- **Avatar:** assets/avatar.jpg — Red crab-droid hybrid with circuit board background and "K2" branding
+`;
+    const parsed = parseIdentityMarkdown(content);
+    expect(parsed).toEqual({
+      name: "K2",
+      avatar: "assets/avatar.jpg",
+    });
+  });
+
+  it("strips backticks from values", () => {
+    const content = `
+- **Name:** \`K2\`
+- **Avatar:** \`assets/avatar.jpg\`
+`;
+    const parsed = parseIdentityMarkdown(content);
+    expect(parsed).toEqual({
+      name: "K2",
+      avatar: "assets/avatar.jpg",
+    });
+  });
+
+  it("handles backticks AND description", () => {
+    const content = `
+- **Name:** \`K2\` — The robot
+- **Avatar:** \`assets/avatar.jpg\` — Red crab-droid
+`;
+    const parsed = parseIdentityMarkdown(content);
+    expect(parsed).toEqual({
+      name: "K2",
+      avatar: "assets/avatar.jpg",
+    });
+  });
 });

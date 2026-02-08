@@ -38,7 +38,7 @@ describe("resolveAgentAvatar", () => {
     }
   });
 
-  it("rejects avatars outside the workspace", async () => {
+  it("accepts avatars outside the workspace if absolute path provided", async () => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), "openclaw-avatar-"));
     const workspace = path.join(root, "work");
     await fs.mkdir(workspace, { recursive: true });
@@ -52,6 +52,35 @@ describe("resolveAgentAvatar", () => {
             id: "main",
             workspace,
             identity: { avatar: outsidePath },
+          },
+        ],
+      },
+    };
+
+    const resolved = resolveAgentAvatar(cfg, "main");
+    expect(resolved.kind).toBe("local");
+    if (resolved.kind === "local") {
+      const outsideReal = await fs.realpath(outsidePath);
+      expect(resolved.filePath).toBe(outsideReal);
+    }
+  });
+
+  it("rejects avatars outside the workspace if relative path provided", async () => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "openclaw-avatar-"));
+    const workspace = path.join(root, "work");
+    await fs.mkdir(workspace, { recursive: true });
+    const outsidePath = path.join(root, "outside.png");
+    await writeFile(outsidePath);
+
+    const relativePath = path.relative(workspace, outsidePath);
+
+    const cfg: OpenClawConfig = {
+      agents: {
+        list: [
+          {
+            id: "main",
+            workspace,
+            identity: { avatar: relativePath },
           },
         ],
       },
